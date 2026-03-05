@@ -1,0 +1,70 @@
+{
+  "project": "MyProject",
+  "branchName": "ralph/todo-api",
+  "description": "Simple TODO REST API with CRUD operations",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Setup Go project structure",
+      "description": "As a developer, I need the base project structure with Makefile and dependencies.",
+      "acceptanceCriteria": [
+        "go.mod initialized with module name",
+        "Makefile with targets: build, test, lint",
+        "cmd/api/main.go with basic HTTP server on :8080",
+        "GET /health returns 200 with {\"status\": \"ok\"}",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Add TODO model and in-memory repository",
+      "description": "As a developer, I need a TODO model and repository to store data.",
+      "acceptanceCriteria": [
+        "internal/model/todo.go with Todo struct (ID, Title, Done, CreatedAt)",
+        "internal/repository/todo.go with in-memory CRUD methods",
+        "Unit tests for all repository methods",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Add HTTP handlers for TODO CRUD",
+      "description": "As a user, I want REST endpoints to manage TODOs.",
+      "acceptanceCriteria": [
+        "POST /todos - creates a todo, returns 201",
+        "GET /todos - lists all todos, returns 200",
+        "GET /todos/{id} - returns single todo or 404",
+        "PUT /todos/{id} - updates todo or 404",
+        "DELETE /todos/{id} - deletes todo or 404",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Add input validation and error responses",
+      "description": "As a user, I want clear error messages when I send invalid data.",
+      "acceptanceCriteria": [
+        "POST /todos with empty title returns 400 with error message",
+        "POST /todos with title > 255 chars returns 400",
+        "All error responses follow format: {\"error\": \"message\"}",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "go build ./...",
+      "go test ./...",
+      "go vet ./...",
+      "go mod tidy",
+      "go mod download",
+      "golangci-lint run",
+      "goose *",
+      "make *",
+      "git add *",
+      "git commit *",
+      "git checkout *",
+      "git branch *",
+      "git diff *",
+      "git status",
+      "git log *",
+      "cat *",
+      "ls *",
+      "tree *",
+      "find *",
+      "grep *",
+      "rg *",
+      "head *",
+      "tail *",
+      "wc *",
+      "mkdir *",
+      "touch *",
+      "jq *",
+      "psql *"
+    ],
+    "deny": [
+      "rm -rf /",
+      "curl *",
+      "wget *",
+      "apt *",
+      "npm install *",
+      "go install *",
+      "sudo *"
+    ]
+  }
+}

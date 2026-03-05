@@ -1,0 +1,6 @@
+# Claude Code Kit
+progress.txt
+.last-branch
+archive/
+.claude/
+!.claude/settings.json
