@@ -15,29 +15,34 @@ Uma pasta que você joga em **qualquer projeto** e sai produzindo código com Cl
 ## Pré-requisitos
 
 - Docker Desktop instalado
-- Chave da API Anthropic (`ANTHROPIC_API_KEY`)
+- Claude Code CLI autenticado no host (`npm install -g @anthropic-ai/claude-code && claude` → login via browser)
 - VS Code com extensão [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) (opcional, mas recomendado)
 
 ## Setup rápido (5 minutos)
 
-### 1. Copie o kit pro seu projeto
+### 1. Autentique o Claude Code no host (uma vez só)
+
+```bash
+# Instala o CLI
+npm install -g @anthropic-ai/claude-code
+
+# Autentica (abre browser)
+claude
+
+# Confirme que funciona
+claude --version
+```
+
+A sessão fica salva em `~/.claude/`. O container vai montar essa pasta automaticamente.
+
+### 2. Copie o kit pro seu projeto
 
 ```bash
 # Clone ou baixe este kit
 cp -r claude-code-kit/.devcontainer /seu/projeto/
 cp -r claude-code-kit/.claude /seu/projeto/
 cp -r claude-code-kit/scripts /seu/projeto/
-```
-
-### 2. Configure a API key
-
-```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
-```
-
-Ou crie um `.env` na raiz do projeto:
-```
-ANTHROPIC_API_KEY=sk-ant-...
+cp claude-code-kit/CLAUDE.md /seu/projeto/
 ```
 
 ### 3. Abra no container
@@ -70,15 +75,15 @@ Dentro do container:
 # Claude Code instalado?
 claude --version
 
+# Sessão autenticada? (deve mostrar seu user)
+claude "say hello"
+
 # Go instalado?
 go version
 
 # Firewall ativo?
 # Isso deve FALHAR (bloqueado):
 curl -s https://example.com && echo "FALHOU: firewall não está ativo" || echo "OK: firewall bloqueando"
-
-# Isso deve FUNCIONAR (whitelisted):
-curl -s https://api.anthropic.com && echo "OK: API acessível" || echo "FALHOU: API bloqueada"
 ```
 
 ## Como usar
@@ -183,6 +188,21 @@ seu-projeto/
 └── AGENTS.md                  # Padrões descobertos (gerado)
 ```
 
+## Autenticação
+
+Este kit **não usa API key**. Ele monta a pasta `~/.claude/` do seu host dentro do container (read-only), herdando a sessão autenticada do Claude Code CLI.
+
+### Se a sessão expirar dentro do container:
+
+```bash
+# Opção 1: re-autentique no HOST (fora do container)
+claude
+
+# Opção 2: autentique dentro do container (sessão salva no volume)
+claude
+# Abre URL no browser → faz login
+```
+
 ## Customização
 
 ### Adaptar pra outro stack (não-Go)
@@ -227,14 +247,8 @@ cap_add:
 ### Claude Code não encontra CLAUDE.md
 Certifique-se que o `CLAUDE.md` está na raiz do projeto (não dentro de `.devcontainer/`).
 
-### "ANTHROPIC_API_KEY not set"
-```bash
-# Verifique
-echo $ANTHROPIC_API_KEY
-
-# Se vazio, exporte
-export ANTHROPIC_API_KEY="sk-ant-..."
-```
+### Claude Code pede login dentro do container
+A sessão do host é montada read-only. Se expirou, re-autentique no host ou rode `claude` dentro do container pra autenticar direto.
 
 ## Referências
 

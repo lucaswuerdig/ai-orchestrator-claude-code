@@ -5,11 +5,10 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ..:/workspace:cached
-      - claude-config:/home/dev/.claude
+      - ${HOME}/.claude:/home/dev/.claude:ro    # sessão autenticada do host (read-only)
       - go-cache:/home/dev/go
       - bash-history:/commandhistory
     environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GOPATH=/home/dev/go
       - TZ=America/Sao_Paulo
     cap_add:
@@ -33,7 +32,6 @@ services:
   #     - pgdata:/var/lib/postgresql/data
 
 volumes:
-  claude-config:
   go-cache:
   bash-history:
   # pgdata:
