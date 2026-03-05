@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ..:/workspace:cached
-      - ${HOME}/.claude:/home/dev/.claude:ro
+      - ${HOME}/.claude:/home/dev/.claude
       - go-cache:/home/dev/go
       - bash-history:/commandhistory
     environment:
