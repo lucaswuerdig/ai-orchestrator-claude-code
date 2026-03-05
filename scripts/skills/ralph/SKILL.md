@@ -59,15 +59,10 @@ Take a PRD (markdown file or text) and convert it to `prd.json` in the project r
 - "Add authentication"
 - "Refactor the API"
 
-**Rule of thumb:** If you cannot describe the change in 2-3 sentences, it is too big.
-
 ---
 
 ## Story Ordering: Dependencies First
 
-Stories execute in priority order. Earlier stories must not depend on later ones.
-
-**Correct order:**
 1. Schema/database changes (migrations)
 2. Models/types
 3. Repository/data access
@@ -79,17 +74,8 @@ Stories execute in priority order. Earlier stories must not depend on later ones
 
 ## Acceptance Criteria: Must Be Verifiable
 
-### Good criteria (verifiable):
-- "Add `status` column to tasks table with default 'pending'"
-- "GET /tasks returns 200 with JSON array"
-- "POST /tasks with empty title returns 400"
-- "Typecheck passes"
-- "Tests pass"
-
-### Bad criteria (vague):
-- "Works correctly"
-- "Good error handling"
-- "Handles edge cases"
+### Good: "GET /tasks returns 200 with JSON array"
+### Bad: "Works correctly"
 
 ### Always include:
 ```
@@ -103,29 +89,6 @@ Stories execute in priority order. Earlier stories must not depend on later ones
 
 1. Each user story becomes one JSON entry
 2. IDs: Sequential (US-001, US-002, etc.)
-3. Priority: Based on dependency order, then document order
+3. Priority: Based on dependency order
 4. All stories: `passes: false` and empty `notes`
-5. branchName: Derive from feature name, kebab-case, prefixed with `ralph/`
-6. Always add "Typecheck passes" and "Tests pass" to every story
-
----
-
-## Archiving Previous Runs
-
-Before writing a new prd.json, check if there is an existing one from a different feature:
-
-1. Read the current `prd.json` if it exists
-2. Check if `branchName` differs from the new feature
-3. If different: create `archive/YYYY-MM-DD-feature-name/` and copy prd.json + progress.txt there
-
-The ralph.sh script handles this automatically.
-
----
-
-## Checklist Before Saving
-
-- [ ] Each story is completable in one iteration
-- [ ] Stories are ordered by dependency
-- [ ] Every story has "Typecheck passes" as criterion
-- [ ] Acceptance criteria are verifiable (not vague)
-- [ ] No story depends on a later story
+5. branchName: kebab-case, prefixed with `ralph/`

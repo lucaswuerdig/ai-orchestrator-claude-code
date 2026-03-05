@@ -9,6 +9,7 @@ Uma pasta que você joga em **qualquer projeto** e sai produzindo código com Cl
 - 🐳 **Sandboxed** — tudo roda dentro de um container Docker isolado
 - 🔒 **Firewall** — whitelist de domínios (só Claude API, GitHub, Go proxy, npm)
 - 🔄 **Loop autônomo** — Ralph roda Claude Code em iterações até completar todas as tasks
+- 🧑‍⚖️ **LLM Judge** — review automático do diff entre iterações (approve/reject com feedback)
 - 📋 **Skills** — gera PRDs estruturados e converte pra formato JSON automaticamente
 - 📝 **Memória** — `progress.txt` + `AGENTS.md` + git history entre iterações
 
@@ -54,10 +55,7 @@ Ctrl+Shift+P → "Dev Containers: Reopen in Container"
 
 **Opção B — Terminal puro:**
 ```bash
-# Build e start
 docker compose -f .devcontainer/docker-compose.yml up -d
-
-# Entra no container
 docker compose -f .devcontainer/docker-compose.yml exec workspace bash
 ```
 
@@ -72,183 +70,102 @@ devcontainer exec --workspace-folder . bash
 
 Dentro do container:
 ```bash
-# Claude Code instalado?
 claude --version
-
-# Sessão autenticada? (deve mostrar seu user)
 claude "say hello"
-
-# Go instalado?
 go version
-
-# Firewall ativo?
-# Isso deve FALHAR (bloqueado):
-curl -s https://example.com && echo "FALHOU: firewall não está ativo" || echo "OK: firewall bloqueando"
 ```
 
 ## Como usar
 
 ### Modo 1: Interativo (dia a dia)
 
-Dentro do container:
 ```bash
 claude
 ```
 
-O Claude Code vai ler o `CLAUDE.md` do projeto automaticamente e já sabe as convenções.
-
 ### Modo 2: Loop autônomo (Ralph)
 
-#### Passo 1 — Gere um PRD usando a skill
-
+#### Passo 1 — Gere um PRD
 ```bash
 claude "Carregue a skill de PRD em scripts/skills/prd/SKILL.md e crie um PRD para: [descreva a feature]"
 ```
 
-O Claude vai fazer perguntas de clarificação e salvar em `tasks/prd-[feature].md`.
-
 #### Passo 2 — Converta pra formato Ralph
-
 ```bash
 claude "Carregue a skill em scripts/skills/ralph/SKILL.md e converta tasks/prd-[feature].md para prd.json"
 ```
 
-Isso gera o `prd.json` com as user stories prontas pro loop.
-
 #### Passo 3 — Rode o loop
-
 ```bash
+# Sem Judge (rápido, menos seguro)
 ./scripts/ralph.sh 10
+
+# Com LLM Judge (recomendado — review automático de cada iteração)
+./scripts/ralph.sh --judge 10
 ```
 
-O Ralph vai:
-1. Criar branch a partir do `branchName` do PRD
-2. Pegar a story de maior prioridade com `passes: false`
-3. Implementar a story
-4. Rodar quality checks (`make lint`, `make test`)
-5. Commitar se passar
-6. Marcar `passes: true` no `prd.json`
-7. Salvar aprendizados no `progress.txt`
-8. Repetir até completar tudo ou atingir max iterações
+## LLM Judge
 
-### Modo 3: PRD manual (sem skill)
+Quando ativado com `--judge`, após cada iteração o Ralph:
 
-Se preferir escrever o `prd.json` na mão, use o template:
+1. Captura o `git diff` do que foi commitado
+2. Envia o diff pro Claude com um prompt de code review
+3. O Judge responde `APPROVE` ou `REJECT: [motivo]`
+4. **APPROVE** → segue pra próxima story
+5. **REJECT** → próxima iteração recebe o feedback como contexto pra corrigir
 
+O prompt do Judge fica em `scripts/judge-prompt.md` e pode ser customizado.
+
+### Métricas do Judge
+
+O Ralph salva métricas de cada review em `judge-history.jsonl`:
 ```json
-{
-  "project": "MeuProjeto",
-  "branchName": "ralph/minha-feature",
-  "description": "Descrição da feature",
-  "userStories": [
-    {
-      "id": "US-001",
-      "title": "Título curto",
-      "description": "As a [user], I want [feature] so that [benefit]",
-      "acceptanceCriteria": [
-        "Critério verificável 1",
-        "Critério verificável 2",
-        "Typecheck passes",
-        "Tests pass"
-      ],
-      "priority": 1,
-      "passes": false,
-      "notes": ""
-    }
-  ]
-}
+{"iteration":1,"story":"US-001","verdict":"APPROVE","reason":"Clean implementation...","timestamp":"2026-03-05T10:30:00"}
+{"iteration":2,"story":"US-002","verdict":"REJECT","reason":"Missing error handling...","timestamp":"2026-03-05T10:35:00"}
 ```
-
-**Regras de ouro pro PRD:**
-- Cada story deve caber em **1 iteração** (1 context window)
-- Ordene por dependência: schema → backend → frontend
-- Critérios devem ser **verificáveis** (não "funciona bem", mas "retorna 200 com JSON")
-- Sempre inclua "Typecheck passes" e "Tests pass"
 
 ## Estrutura dos arquivos
 
 ```
 seu-projeto/
 ├── .devcontainer/
-│   ├── devcontainer.json      # Config do container
-│   ├── docker-compose.yml     # Compose com serviços (DB, etc)
-│   ├── Dockerfile             # Imagem com Go, Claude Code, tools
-│   └── init-firewall.sh       # Whitelist de rede
+│   ├── devcontainer.json
+│   ├── docker-compose.yml
+│   ├── Dockerfile
+│   └── init-firewall.sh
 ├── .claude/
-│   └── settings.json          # Allowlist de comandos do Claude
+│   └── settings.json
 ├── scripts/
-│   ├── ralph.sh               # Loop autônomo
+│   ├── ralph.sh               # Loop autônomo (com --judge flag)
+│   ├── judge-prompt.md         # Prompt do LLM Judge
 │   ├── skills/
-│   │   ├── prd/SKILL.md       # Skill: gerar PRDs
-│   │   └── ralph/SKILL.md     # Skill: converter PRD → prd.json
-│   └── CLAUDE.md              # Instruções do Ralph pro Claude
-├── CLAUDE.md                  # Instruções do PROJETO (customize!)
-├── prd.json                   # Tasks do Ralph (gerado)
-├── progress.txt               # Memória entre iterações (gerado)
-└── AGENTS.md                  # Padrões descobertos (gerado)
+│   │   ├── prd/SKILL.md
+│   │   └── ralph/SKILL.md
+│   └── CLAUDE.md
+├── CLAUDE.md
+├── prd.json
+├── progress.txt
+├── judge-history.jsonl         # Log de reviews do Judge
+└── AGENTS.md
 ```
 
 ## Autenticação
 
 Este kit **não usa API key**. Ele monta a pasta `~/.claude/` do seu host dentro do container (read-only), herdando a sessão autenticada do Claude Code CLI.
 
-### Se a sessão expirar dentro do container:
-
-```bash
-# Opção 1: re-autentique no HOST (fora do container)
-claude
-
-# Opção 2: autentique dentro do container (sessão salva no volume)
-claude
-# Abre URL no browser → faz login
-```
-
 ## Customização
 
 ### Adaptar pra outro stack (não-Go)
-
 1. Edite o `Dockerfile` — troque Go por Node, Python, Rust, etc.
 2. Edite o `CLAUDE.md` raiz — mude os comandos de quality check
-3. Edite o `init-firewall.sh` — adicione registries do seu stack (pypi, crates.io, etc.)
+3. Edite o `init-firewall.sh` — adicione registries do seu stack
 4. Edite o `.claude/settings.json` — ajuste a allowlist de comandos
 
+### Customizar o Judge
+Edite `scripts/judge-prompt.md` pra ajustar os critérios de review.
+
 ### Adicionar banco de dados
-
-O `docker-compose.yml` já vem com PostgreSQL comentado. Descomente pra usar:
-
-```bash
-# No docker-compose.yml, descomente o serviço "db"
-# Depois rebuilde:
-docker compose -f .devcontainer/docker-compose.yml up -d --build
-```
-
-### Adicionar mais domínios no firewall
-
-Edite `.devcontainer/init-firewall.sh` e adicione:
-```bash
-iptables -A OUTPUT -d seu-dominio.com -j ACCEPT
-```
-
-## Troubleshooting
-
-### "Permission denied" no ralph.sh
-```bash
-chmod +x scripts/ralph.sh
-```
-
-### Firewall não funciona
-O container precisa de `NET_ADMIN` e `NET_RAW`. Verifique se o `docker-compose.yml` tem:
-```yaml
-cap_add:
-  - NET_ADMIN
-  - NET_RAW
-```
-
-### Claude Code não encontra CLAUDE.md
-Certifique-se que o `CLAUDE.md` está na raiz do projeto (não dentro de `.devcontainer/`).
-
-### Claude Code pede login dentro do container
-A sessão do host é montada read-only. Se expirou, re-autentique no host ou rode `claude` dentro do container pra autenticar direto.
+O `docker-compose.yml` já vem com PostgreSQL comentado. Descomente pra usar.
 
 ## Referências
 

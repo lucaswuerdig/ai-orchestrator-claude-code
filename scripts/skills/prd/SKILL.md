@@ -70,25 +70,9 @@ Specific, measurable objectives (bullet list).
 Each story needs:
 - **Title:** Short descriptive name
 - **Description:** "As a [user], I want [feature] so that [benefit]"
-- **Acceptance Criteria:** Verifiable checklist of what "done" means
+- **Acceptance Criteria:** Verifiable checklist
 
 Each story should be small enough to implement in one focused session.
-
-**Format:**
-```markdown
-### US-001: [Title]
-**Description:** As a [user], I want [feature] so that [benefit].
-
-**Acceptance Criteria:**
-- [ ] Specific verifiable criterion
-- [ ] Another criterion
-- [ ] Typecheck passes
-- [ ] Tests pass
-```
-
-**Important:**
-- Acceptance criteria must be verifiable, not vague
-- "Works correctly" is bad. "Returns 200 with JSON body containing id field" is good.
 
 ### 4. Functional Requirements
 Numbered list: "FR-1: The system must..."
@@ -107,32 +91,8 @@ Remaining questions or areas needing clarification.
 
 ---
 
-## Writing for AI Agents
-
-The PRD reader may be an AI agent. Therefore:
-- Be explicit and unambiguous
-- Avoid jargon or explain it
-- Provide enough detail to understand purpose and core logic
-- Number requirements for easy reference
-- Use concrete examples where helpful
-
----
-
 ## Output
 
 - **Format:** Markdown (`.md`)
 - **Location:** `tasks/`
 - **Filename:** `prd-[feature-name].md` (kebab-case)
-
----
-
-## Checklist
-
-Before saving the PRD:
-- [ ] Asked clarifying questions with lettered options
-- [ ] Incorporated user's answers
-- [ ] User stories are small and specific
-- [ ] Acceptance criteria are verifiable
-- [ ] Functional requirements are numbered and unambiguous
-- [ ] Non-goals section defines clear boundaries
-- [ ] Saved to `tasks/prd-[feature-name].md`

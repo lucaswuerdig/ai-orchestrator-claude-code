@@ -1,11 +1,5 @@
 # Project Instructions
 
-<!-- ============================================
-     CUSTOMIZE THIS FILE FOR YOUR PROJECT
-     This is the main context file that Claude Code
-     reads automatically when starting.
-     ============================================ -->
-
 ## Stack
 Go 1.22+, PostgreSQL, sqlx, goose migrations
 

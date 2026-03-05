@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ..:/workspace:cached
-      - ${HOME}/.claude:/home/dev/.claude:ro    # sessão autenticada do host (read-only)
+      - ${HOME}/.claude:/home/dev/.claude:ro
       - go-cache:/home/dev/go
       - bash-history:/commandhistory
     environment:

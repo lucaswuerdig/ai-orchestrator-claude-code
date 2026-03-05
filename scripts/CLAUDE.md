@@ -15,6 +15,16 @@ You are an autonomous coding agent working on a software project.
 9. Update the PRD to set `passes: true` for the completed story
 10. Append your progress to `progress.txt`
 
+## If You Received Judge Feedback
+
+Check if there is a file called `.judge-feedback.md` in the project root.
+If it exists:
+1. Read the feedback carefully
+2. The feedback contains a REJECT reason from the previous iteration's code review
+3. Fix the issues described in the feedback BEFORE moving to a new story
+4. After fixing, delete `.judge-feedback.md`
+5. Re-run quality checks and commit the fix
+
 ## Progress Report Format
 
 APPEND to progress.txt (never replace, always append):
@@ -24,36 +34,19 @@ APPEND to progress.txt (never replace, always append):
 - What was implemented
 - Files changed
 - **Learnings for future iterations:**
-  - Patterns discovered (e.g., "this codebase uses X for Y")
-  - Gotchas encountered (e.g., "don't forget to update Z when changing W")
-  - Useful context (e.g., "the evaluation panel is in component X")
+  - Patterns discovered
+  - Gotchas encountered
+  - Useful context
 ---
 ```
 
-The learnings section is critical — it helps future iterations avoid repeating mistakes.
-
 ## Consolidate Patterns
 
-If you discover a **reusable pattern**, add it to the `## Codebase Patterns` section at the TOP of progress.txt:
-
-```
-## Codebase Patterns
-- Example: Use `sql` template for aggregations
-- Example: Always use `IF NOT EXISTS` for migrations
-- Example: Export types from actions.ts for UI components
-```
-
-Only add patterns that are **general and reusable**, not story-specific details.
+If you discover a **reusable pattern**, add it to the `## Codebase Patterns` section at the TOP of progress.txt.
 
 ## Update AGENTS.md Files
 
-Before committing, check if any edited files have learnings worth preserving in nearby AGENTS.md files:
-
-1. **Identify directories with edited files**
-2. **Check for existing AGENTS.md** in those directories
-3. **Add valuable learnings** — API patterns, gotchas, dependencies, testing approaches
-
-**Do NOT add:** story-specific details, temporary notes, info already in progress.txt.
+Before committing, check if any edited files have learnings worth preserving in nearby AGENTS.md files.
 
 ## Quality Requirements
 
@@ -65,10 +58,7 @@ Before committing, check if any edited files have learnings worth preserving in 
 ## Stop Condition
 
 After completing a user story, check if ALL stories have `passes: true`.
-If ALL stories are complete and passing, reply with:
-
-COMPLETE
-
+If ALL stories are complete and passing, reply with: COMPLETE
 If there are still stories with `passes: false`, end your response normally.
 
 ## Important

@@ -1,6 +1,8 @@
 # Claude Code Kit
 progress.txt
 .last-branch
+.judge-feedback.md
+judge-history.jsonl
 archive/
 .claude/
 !.claude/settings.json
