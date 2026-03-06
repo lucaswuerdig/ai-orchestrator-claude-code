@@ -21,7 +21,7 @@ Take a PRD (markdown file or text) and convert it to `prd.json` in the project r
 ```json
 {
   "project": "[Project Name]",
-  "branchName": "ralph/[feature-name-kebab-case]",
+  "branchName": "feature/[feature-name-kebab-case]",
   "description": "[Feature description from PRD title/intro]",
   "userStories": [
     {
@@ -91,4 +91,4 @@ Take a PRD (markdown file or text) and convert it to `prd.json` in the project r
 2. IDs: Sequential (US-001, US-002, etc.)
 3. Priority: Based on dependency order
 4. All stories: `passes: false` and empty `notes`
-5. branchName: kebab-case, prefixed with `ralph/`
+5. branchName: kebab-case, prefixed with `feature/`

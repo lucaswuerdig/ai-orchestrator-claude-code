@@ -54,6 +54,7 @@ Before committing, check if any edited files have learnings worth preserving in 
 - Do NOT commit broken code
 - Keep changes focused and minimal
 - Follow existing code patterns
+- Write unit tests if the project has them and they are relevant to the story
 
 ## Stop Condition
 
