@@ -11,7 +11,7 @@ internal/      → business logic
     handler/ → HTTP handlers (JSON in/out)
     repository/  → database access (sqlx)
   usecase/     → use cases / business rules
-  domain/       → entities, types, models
+  domain/       → entities, types, models, value objects
 migrations/    → goose SQL migrations
 ```
 
