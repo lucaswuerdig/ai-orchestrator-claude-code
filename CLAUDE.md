@@ -7,10 +7,11 @@ Go 1.22+, PostgreSQL, sqlx, goose migrations
 ```
 cmd/           → entrypoints (main.go)
 internal/      → business logic
-  handler/     → HTTP handlers (JSON in/out)
-  service/     → use cases / business rules
-  repository/  → database access (sqlx)
-  model/       → structs and types
+  infrastructure/ → external integrations (DB, HTTP clients)
+    handler/ → HTTP handlers (JSON in/out)
+    repository/  → database access (sqlx)
+  usecase/     → use cases / business rules
+  domain/       → entities, types, models
 migrations/    → goose SQL migrations
 ```
 
@@ -26,6 +27,12 @@ make migrate    # goose -dir migrations postgres "$DB_URL" up
 - Error handling: `fmt.Errorf("operation: %w", err)` — always wrap
 - Tests: table-driven, `_test.go` next to source file
 - HTTP responses: use helper functions (`respondJSON`, `respondError`)
+- DTOs: define request/response structs in `handler` package, separate from domain models
+- Logging: use structured logging (e.g. slog, zap) with context fields
+- Business logic: keep it in `usecase` layer, avoid leaking into handlers or repositories
+- Entities: define in `domain` package, keep them pure (no DB tags, no JSON tags) and contain only core business rules
+- Interfaces: repositories and use cases expose interfaces in the consuming package (e.g. use case defines the repository interface it needs, handler defines the use case interface it needs)
+- Domain errors: business errors (ErrNotFound, ErrConflict, ErrValidation, etc.) are defined in the `domain` package and used across layers; handlers map domain errors to HTTP status codes
 - Naming: camelCase for vars, PascalCase for exports
 - Commits: conventional commits (`feat:`, `fix:`, `refactor:`, `test:`)
 
